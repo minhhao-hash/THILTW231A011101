@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 03 - Chat Box</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bot-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .bot-info h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .bot-info p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message.bot .message-avatar {
+            background: #4caf50;
+        }
+
+        .message-content {
+            max-width: 70%;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .message.user .message-bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+
+        .message.bot .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            padding: 0 8px;
+        }
+
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .btn-send {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-send:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .btn-send:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-actions {
+            padding: 10px 20px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #d32f2f;
+        }
+
+        .message-count {
+            padding: 8px 16px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                height: calc(100vh - 80px);
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .chat-header h2 {
+                font-size: 18px;
+            }
+        }
+
+        /* Custom scrollbar */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Về trang chủ</a>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="bot-avatar">🤖</div>
+                <div class="bot-info">
+                    <h2>AI Assistant Bot</h2>
+                    <p>Đang hoạt động</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages sẽ được thêm vào đây bằng JS -->
+            </div>
+
+            <div class="chat-actions">
+                <span class="message-count" id="messageCount">0 tin nhắn</span>
+                <button class="btn-action btn-clear" onclick="clearChat()">🗑️ Xóa lịch sử</button>
+            </div>
+
+            <div class="chat-input-container">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Nhập tin nhắn..."
+                    maxlength="500"
+                >
+                <button class="btn-send" id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== CẤU HÌNH ======
+        const STORAGE_KEY = 'chat_messages_231A011101';
+        const BOT_DELAY = 2000; // 2 giây
+        
+        // State array lưu messages
+        let messages = [];
+        let isTyping = false;
+
+        // Bot responses (có thể mở rộng)
+        const botResponses = [
+            "Chào bạn! Tôi là AI Assistant. Tôi có thể giúp gì cho bạn? 😊",
+            "Đây là một câu hỏi hay! Để tôi suy nghĩ một chút... 🤔",
+            "Cảm ơn bạn đã chia sẻ! Tôi hiểu rồi. 👍",
+            "Thật tuyệt vời! Còn điều gì khác tôi có thể giúp bạn không? 🌟",
+            "Hmm, đây là một chủ đề thú vị đấy! 💡",
+            "Tôi đồng ý với bạn! Bạn nói rất đúng. ✨",
+            "Đó là một góc nhìn hay! Bạn có thể kể thêm không? 🎯",
+            "Được thôi, tôi đã ghi nhận ý kiến của bạn rồi! 📝"
+        ];
+
+        // Khởi tạo
+        function init() {
+            loadMessages();
+            renderMessages();
+            
+            // Nếu chưa có tin nhắn nào, gửi welcome message
+            if (messages.length === 0) {
+                addBotMessage("Xin chào! Tôi là AI Assistant. Hãy chat với tôi nhé! 👋");
+            }
+        }
+
+        // Load messages từ localStorage
+        function loadMessages() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    messages = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Lỗi load messages:', e);
+                messages = [];
+            }
+        }
+
+        // Save messages vào localStorage
+        function saveMessages() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+            } catch (e) {
+                console.error('Lỗi save messages:', e);
+            }
+        }
+
+        // Escape HTML để chống XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Format thời gian
+        function formatTime(date) {
+            const d = new Date(date);
+            const hours = String(d.getHours()).padStart(2, '0');
+            const minutes = String(d.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // Thêm message vào state
+        function addMessage(text, type = 'user') {
+            const message = {
+                id: Date.now(),
+                text: escapeHtml(text.trim()),
+                type: type,
+                timestamp: new Date().toISOString()
+            };
+            
+            messages.push(message);
+            saveMessages();
+            renderMessages();
+            updateMessageCount();
+        }
+
+        // Thêm bot message
+        function addBotMessage(text) {
+            addMessage(text, 'bot');
+        }
+
+        // Gửi message
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+
+            if (!text || isTyping) return;
+
+            // Thêm user message
+            addMessage(text, 'user');
+            input.value = '';
+
+            // Hiển thị typing indicator và fake bot reply sau 2s (async, tránh block)
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
+                addBotMessage(randomResponse);
+            }, BOT_DELAY);
+        }
+
+        // Hiển thị typing indicator
+        function showTypingIndicator() {
+            isTyping = true;
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-indicator active">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        // Ẩn typing indicator
+        function hideTypingIndicator() {
+            isTyping = false;
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Render tất cả messages
+        function renderMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+
+            messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.type}`;
+                
+                const avatar = msg.type === 'user' ? '👤' : '🤖';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">${avatar}</div>
+                    <div class="message-content">
+                        <div class="message-bubble">${msg.text}</div>
+                        <div class="message-time">${formatTime(msg.timestamp)}</div>
+                    </div>
+                `;
+                
+                container.appendChild(messageDiv);
+            });
+
+            scrollToBottom();
+        }
+
+        // Scroll xuống cuối
+        function scrollToBottom() {
+            const container = document.getElementById('chatMessages');
+            setTimeout(() => {
+                container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+
+        // Update message count
+        function updateMessageCount() {
+            const count = messages.length;
+            document.getElementById('messageCount').textContent = `${count} tin nhắn`;
+        }
+
+        // Xóa lịch sử chat
+        function clearChat() {
+            if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử chat?')) {
+                messages = [];
+                saveMessages();
+                renderMessages();
+                updateMessageCount();
+                
+                // Gửi welcome message lại
+                setTimeout(() => {
+                    addBotMessage("Lịch sử đã được xóa. Chúng ta bắt đầu lại nhé! 🔄");
+                }, 500);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !isTyping) {
+                sendMessage();
+            }
+        });
+
+        // Disable send button khi đang typing
+        setInterval(() => {
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = !input.value.trim() || isTyping;
+        }, 100);
+
+        // Khởi tạo khi trang load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
